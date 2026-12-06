@@ -15,14 +15,15 @@ router.post('/', registerStudent);
 
 // Protected endpoints
 router.use(verifyToken);
+router.use(requireRole('admin', 'warden'));
 
 // Read operations (Admin, Warden)
-router.get('/', requireRole('admin', 'warden'), getAllStudents);
-router.get('/search', requireRole('admin', 'warden'), searchStudents);
-router.get('/:id', requireRole('admin', 'warden'), getStudentById);
+router.get('/', getAllStudents);
+router.get('/search', searchStudents);
+router.get('/:id', getStudentById);
 
 // Update and Action operations (Admin, Warden)
-router.put('/:id', requireRole('admin', 'warden'), updateStudent);
-router.put('/:id/checkout', requireRole('admin', 'warden'), checkoutStudent);
+router.put('/:id', updateStudent);
+router.put('/:id/checkout', checkoutStudent);
 
 module.exports = router;
