@@ -4,7 +4,6 @@ const Staff = require('./Staff');
 const Student = require("./Student");
 const Room = require("./Room");
 const Allocation = require("./Allocation");
-const FeeStructure = require("./FeeStructure");
 const PaymentAllocation = require('./PaymentAllocation');
 const Invoice = require('./Invoice');
 const Payment = require('./Payment');
@@ -71,7 +70,6 @@ module.exports = {
   Student, 
   Room, 
   Allocation,
-  FeeStructure,
   PaymentAllocation,
   Invoice,
   Payment,

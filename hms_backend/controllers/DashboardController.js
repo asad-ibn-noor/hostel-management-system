@@ -157,10 +157,6 @@ async function getVisitorStats(req, res) {
   }
 }
 
-// Make sure you have these imported at the top of your controller:
-// const { VisitorLog, Room, Allocation, Payment, Invoice, sequelize } = require('../models');
-// const { Op } = require('sequelize');
-
 // GET /api/v1/dashboard/export
 async function exportReport(req, res) {
   try {
