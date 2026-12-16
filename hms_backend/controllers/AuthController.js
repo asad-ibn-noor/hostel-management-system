@@ -1,10 +1,10 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const { User, Student } = require('../models');
+const { User, Student,Staff } = require('../models');
 // const nodemailer = require('nodemailer'); // Uncomment when SMTP is configured in .env
 
-// POST /api/v1/auth/login - Validates credentials, issues JWT token
+// POST /api/v1/auth/login - Validates credentials, issues JWT token, user Name & ID
 async function login(req, res) {
   try {
     const { email, password } = req.body;
@@ -15,7 +15,10 @@ async function login(req, res) {
 
     const user = await User.findOne({
       where: { email },
-      include: [{ model: Student, required: false }],
+      include: [
+        { model: Student, required: false },
+        { model: Staff, required: false },
+      ],
     });
 
     if (!user || !user.is_active) {
@@ -36,7 +39,24 @@ async function login(req, res) {
     user.last_login = new Date();
     await user.save();
 
-    return res.json({ token, user: { id: user.id, email: user.email, role: user.role } });
+    const userResponse = {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    };
+
+    if (user.role === 'student' && user.Student) {
+      userResponse.student_id = user.Student.id;
+      userResponse.full_name = user.Student.full_name;
+      userResponse.student_id_no = user.Student.student_id_no;
+    } else if ((user.role === 'admin' || user.role === 'warden') && user.Staff) {
+      userResponse.staff_id = user.Staff.id;
+      userResponse.full_name = user.Staff.full_name;
+      userResponse.employee_id_no = user.Staff.employee_id_no;
+      userResponse.designation = user.Staff.designation;
+    }
+
+    return res.json({ token, user: userResponse });
   } catch (err) {
     console.error('Login Error:', err);
     return res.status(500).json({ error: 'Login failed due to a server error.' });
