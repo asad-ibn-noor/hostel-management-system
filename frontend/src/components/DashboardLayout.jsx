@@ -7,77 +7,65 @@ const NAV_ITEMS = [
   {
     label: "Dashboard",
     to: "/dashboard",
-    roles: ["admin"],
-    icon: "📊",
+    roles: ["admin"]
   },
   // Warden & Admin
   {
     label: "Pending Approvals",
     to: "/approvals",
-    roles: ["admin", "warden"],
-    icon: "✅",
+    roles: ["admin", "warden"]
   },
   {
     label: "Students",
     to: "/students",
-    roles: ["admin", "warden"],
-    icon: "🎓",
+    roles: ["admin", "warden"]
   },
   {
     label: "Rooms & Allocations",
     to: "/rooms",
-    roles: ["admin", "warden"],
-    icon: "🏢",
+    roles: ["admin", "warden"]
   },
   {
     label: "Fee Structures",
     to: "/fees/structures",
-    roles: ["admin", "warden"],
-    icon: "💳",
+    roles: ["admin", "warden"]
   },
   {
     label: "Invoices",
     to: "/invoices",
-    roles: ["admin", "warden"],
-    icon: "🧾",
+    roles: ["admin", "warden"]
   },
   {
     label: "Payments",
     to: "/payments",
-    roles: ["admin", "warden"],
-    icon: "💰",
+    roles: ["admin", "warden"]
   },
   {
     label: "Visitor Logs",
     to: "/visitors",
-    roles: ["admin", "warden"],
-    icon: "🪪",
+    roles: ["admin", "warden"]
   },
   // Admin-only staff management
   {
     label: "Manage Wardens",
     to: "/wardens",
-    roles: ["admin"],
-    icon: "🛡️",
+    roles: ["admin"]
   },
   // Student-only
   {
     label: "Available Rooms",
     to: "/student/rooms",
-    roles: ["student"],
-    icon: "🛏️",
+    roles: ["student"]
   },
   {
     label: "My Invoices",
     to: "/student/invoices",
-    roles: ["student"],
-    icon: "🧾",
+    roles: ["student"]
   },
   {
     label: "My Payments",
     to: "/student/payments",
-    roles: ["student"],
-    icon: "💰",
+    roles: ["student"]
   },
 ];
 

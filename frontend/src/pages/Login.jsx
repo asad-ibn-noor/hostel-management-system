@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
-
-const ROLE_REDIRECTS = {
-  admin: "/dashboard",
-  warden: "/students",
-  student: "/student/dashboard",
-};
+import { getDefaultRouteForRole, setAuthSession } from "../utils/authStorage";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -71,19 +66,20 @@ const Login = () => {
       const token = data?.token || data?.accessToken;
       const user = data?.user || {};
       const userRole = String(user?.role || data?.role || "").toLowerCase();
+      const targetRoute = getDefaultRouteForRole(userRole);
 
-      if (!userRole || !ROLE_REDIRECTS[userRole]) {
+      if (!token || !userRole || targetRoute === "/login") {
         setServerError("Account role is missing or unrecognized.");
         return;
       }
 
-      if (token) {
-        const storage = rememberMe ? localStorage : sessionStorage;
-        storage.setItem("hms_token", token);
-        storage.setItem("hms_user", JSON.stringify({ ...user, role: userRole }));
-      }
+      setAuthSession({
+        token,
+        user: { ...user, role: userRole },
+        remember: rememberMe,
+      });
 
-      navigate(ROLE_REDIRECTS[userRole], { replace: true });
+      navigate(targetRoute, { replace: true });
     } catch (err) {
       const apiMsg =
         err?.response?.data?.error ||
