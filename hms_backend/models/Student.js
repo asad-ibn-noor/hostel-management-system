@@ -42,7 +42,7 @@ const Student = sequelize.define("Student", {
   },
   status: {
     type: DataTypes.ENUM("pending", "active", "checked_out"),
-    defaultValue: "active",
+    defaultValue: "pending",
   },
 }, {
   tableName: "students",

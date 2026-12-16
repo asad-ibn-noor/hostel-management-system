@@ -1,15 +1,26 @@
-import { useContext } from 'react';
-import { Navigate } from 'react-router-dom';
-import { AuthContext } from '../context/AuthContext';
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import {
+  getStoredToken,
+  getStoredUser,
+  getDefaultRouteForRole,
+} from "../utils/authStorage";
 
-const ProtectedRoute = ({ children, allowedRoles }) => {
-  const { user, loading } = useContext(AuthContext);
+const ProtectedRoute = ({ children, allowedRoles = [] }) => {
+  const location = useLocation();
+  const token = getStoredToken();
+  const user = getStoredUser();
 
-  if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading...</div>;
-  if (!user) return <Navigate to="/login" replace />;
-  if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/unauthorized" replace />;
+  if (!token || !user?.role) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
 
-  return children;
+  const userRole = user.role.toLowerCase();
+
+  if (allowedRoles.length > 0 && !allowedRoles.includes(userRole)) {
+    return <Navigate to={getDefaultRouteForRole(userRole)} replace />;
+  }
+
+  return children ? children : <Outlet />;
 };
 
 export default ProtectedRoute;

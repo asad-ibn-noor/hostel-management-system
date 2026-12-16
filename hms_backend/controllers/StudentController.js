@@ -47,7 +47,7 @@ async function registerStudent(req, res) {
         contact,
         emergency_contact_name, 
         emergency_contact_phone,
-        admission_date: admission_date || new Date(),
+        admission_date: admission_date || new Date().toISOString().slice(0, 10),
         status: 'pending', 
       },
       { transaction }
