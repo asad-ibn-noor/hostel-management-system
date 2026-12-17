@@ -4,7 +4,6 @@ import AdminLayout from "../../components/AdminLayout";
 import {
   approveStudentApplication,
   createFeeStructureItem,
-  createPaymentRecord,
   createRoomItem,
   createWardenAccount,
   exportDashboardCsv,
@@ -12,6 +11,12 @@ import {
   generateMonthlyInvoices,
   rejectStudentApplication,
 } from "../../services/adminService";
+
+const ROOM_TYPE_CAPACITY = {
+  single: 1,
+  double: 2,
+  triple: 3,
+};
 
 const formatPKR = (value) => {
   const num = Number(value ?? 0);
@@ -70,12 +75,6 @@ const AdminDashboard = () => {
     capacity: "2",
   });
 
-  const ROOM_TYPE_CAPACITY = {
-    single: 1,
-    double: 2,
-    triple: 3,
-  };
-
   const [feeForm, setFeeForm] = useState({
     room_type: "double",
     monthly_fee: "",
@@ -85,15 +84,6 @@ const AdminDashboard = () => {
 
   const [invoiceForm, setInvoiceForm] = useState({
     month_picker: new Date().toISOString().slice(0, 7),
-  });
-
-  const [paymentForm, setPaymentForm] = useState({
-    invoice_id: "",
-    student_id: "",
-    amount: "",
-    payment_method: "bank_transfer",
-    transaction_reference: "",
-    notes: "",
   });
 
   const loadOverview = async () => {
@@ -194,7 +184,7 @@ const AdminDashboard = () => {
         await createRoomItem({
           ...roomForm,
           floor: Number(roomForm.floor) || 1,
-          capacity: Number(roomForm.capacity) || 1,
+          capacity: ROOM_TYPE_CAPACITY[roomForm.room_type] ?? 2,
         });
         setFeedback("Room created.");
         setRoomForm({
@@ -222,27 +212,6 @@ const AdminDashboard = () => {
             data?.skipped_due_to_existing ?? 0
           } skipped.`,
         );
-      } else if (activeModal === "payment") {
-        await createPaymentRecord({
-          invoice_id: Number(paymentForm.invoice_id),
-          student_id: Number(paymentForm.student_id),
-          amount: Number(paymentForm.amount),
-          payment_method: paymentForm.payment_method,
-          transaction_reference: paymentForm.transaction_reference || null,
-          idempotency_key: `pay-${Date.now()}-${Math.random()
-            .toString(36)
-            .slice(2, 8)}`,
-          notes: paymentForm.notes || null,
-        });
-        setFeedback("Payment recorded.");
-        setPaymentForm({
-          invoice_id: "",
-          student_id: "",
-          amount: "",
-          payment_method: "bank_transfer",
-          transaction_reference: "",
-          notes: "",
-        });
       }
 
       setActiveModal(null);
@@ -265,9 +234,10 @@ const AdminDashboard = () => {
 
   return (
     <AdminLayout subtitle="System Administration">
-      <section className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h2 className="font-['Poppins',sans-serif] text-xl sm:text-2xl font-bold text-slate-900">
+      {/* Header & Controls */}
+      <section className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-2xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="font-['Poppins',sans-serif] text-lg sm:text-2xl font-bold text-slate-900 leading-snug">
             Admin Overview &amp; System Controls
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-slate-500">
@@ -275,47 +245,40 @@ const AdminDashboard = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setActiveModal("warden")}
-            className="rounded-lg bg-[#1F4E79] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2E75B6] transition cursor-pointer"
+            className="rounded-lg bg-[#1F4E79] px-3 py-2 text-xs font-semibold text-white hover:bg-[#2E75B6] transition cursor-pointer"
           >
             Create Warden
           </button>
           <button
             type="button"
             onClick={() => setActiveModal("room")}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-[#2E75B6] transition cursor-pointer"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:border-[#2E75B6] transition cursor-pointer"
           >
             Add Room
           </button>
           <button
             type="button"
             onClick={() => setActiveModal("fee")}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-[#2E75B6] transition cursor-pointer"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:border-[#2E75B6] transition cursor-pointer"
           >
             Fee Structure
           </button>
           <button
             type="button"
             onClick={() => setActiveModal("invoices")}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-[#2E75B6] transition cursor-pointer"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:border-[#2E75B6] transition cursor-pointer"
           >
             Generate Invoices
           </button>
           <button
             type="button"
-            onClick={() => setActiveModal("payment")}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-[#2E75B6] transition cursor-pointer"
-          >
-            Record Payment
-          </button>
-          <button
-            type="button"
             onClick={handleExportCsv}
             disabled={exporting}
-            className="rounded-lg bg-[#2E75B6] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1F4E79] disabled:opacity-60 transition cursor-pointer"
+            className="col-span-2 sm:col-span-auto rounded-lg bg-[#2E75B6] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1F4E79] disabled:opacity-60 transition cursor-pointer"
           >
             {exporting ? "Exporting..." : "Export CSV"}
           </button>
@@ -334,9 +297,9 @@ const AdminDashboard = () => {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm text-[#E74C3C] font-medium flex items-center justify-between gap-4"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm text-[#E74C3C] font-medium flex items-center justify-between gap-3"
         >
-          <span>{error}</span>
+          <span className="min-w-0">{error}</span>
           <button
             type="button"
             onClick={loadOverview}
@@ -347,55 +310,67 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
-          <p className="text-xs font-medium text-slate-500">Bed Occupancy</p>
-          <p className="mt-1.5 font-['Poppins',sans-serif] text-2xl font-bold text-[#1F4E79]">
+      {/* KPI Strip */}
+      <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5">
+        <div className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-5 shadow-2xs min-w-0">
+          <p className="text-[11px] sm:text-xs font-medium text-slate-500">
+            Bed Occupancy
+          </p>
+          <p className="mt-1 font-['Poppins',sans-serif] text-lg sm:text-2xl font-bold text-[#1F4E79] truncate">
             {loading
               ? "..."
               : `${overall.total_occupied ?? 0} / ${overall.total_capacity ?? 0}`}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 truncate">
             {overall.occupancy_rate ?? "0%"} full ·{" "}
-            {overall.total_available ?? 0} available
+            {overall.total_available ?? 0} open
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
-          <p className="text-xs font-medium text-slate-500">Total Revenue</p>
-          <p className="mt-1.5 font-['Poppins',sans-serif] text-2xl font-bold text-[#27AE60]">
+        <div className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-5 shadow-2xs min-w-0">
+          <p className="text-[11px] sm:text-xs font-medium text-slate-500">
+            Total Revenue
+          </p>
+          <p className="mt-1 font-['Poppins',sans-serif] text-lg sm:text-2xl font-bold text-[#27AE60] truncate">
             {loading ? "..." : formatPKR(paymentsStats.total_revenue)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Completed payments</p>
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 truncate">
+            Completed payments
+          </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
-          <p className="text-xs font-medium text-slate-500">Pending Dues</p>
-          <p className="mt-1.5 font-['Poppins',sans-serif] text-2xl font-bold text-[#E74C3C]">
+        <div className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-5 shadow-2xs min-w-0">
+          <p className="text-[11px] sm:text-xs font-medium text-slate-500">
+            Pending Dues
+          </p>
+          <p className="mt-1 font-['Poppins',sans-serif] text-lg sm:text-2xl font-bold text-[#E74C3C] truncate">
             {loading ? "..." : formatPKR(paymentsStats.pending_dues)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 truncate">
             Unpaid &amp; partial bills
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
-          <p className="text-xs font-medium text-slate-500">Recent Visitors</p>
-          <p className="mt-1.5 font-['Poppins',sans-serif] text-2xl font-bold text-[#1F4E79]">
+        <div className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-5 shadow-2xs min-w-0">
+          <p className="text-[11px] sm:text-xs font-medium text-slate-500">
+            Recent Visitors
+          </p>
+          <p className="mt-1 font-['Poppins',sans-serif] text-lg sm:text-2xl font-bold text-[#1F4E79] truncate">
             {loading ? "..." : latestVisitors}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-[11px] sm:text-xs text-slate-500 truncate">
             {peakHour !== undefined && peakHour !== null
-              ? `Peak hour: ${formatHour(peakHour)}`
-              : "7-day visitor summary"}
+              ? `Peak: ${formatHour(peakHour)}`
+              : "7-day summary"}
           </p>
         </div>
       </section>
 
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 shadow-2xs">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
-            <h3 className="font-['Poppins',sans-serif] text-base font-bold text-slate-800">
+      {/* Occupancy & Approvals */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-2xs">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 className="font-['Poppins',sans-serif] text-sm sm:text-base font-bold text-slate-800">
               Occupancy by Block
             </h3>
             <Link
@@ -407,13 +382,15 @@ const AdminDashboard = () => {
           </div>
 
           {loading ? (
-            <p className="mt-4 text-sm text-slate-500">Loading blocks...</p>
+            <p className="mt-4 text-xs sm:text-sm text-slate-500">
+              Loading blocks...
+            </p>
           ) : breakdown.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">
+            <p className="mt-4 text-xs sm:text-sm text-slate-500">
               No block breakdown records yet.
             </p>
           ) : (
-            <div className="mt-4 space-y-4">
+            <div className="mt-4 space-y-3.5">
               {breakdown.map((blk) => {
                 const occ = Number(blk.occupied_beds ?? 0);
                 const cap = Number(blk.total_capacity ?? 0);
@@ -425,10 +402,12 @@ const AdminDashboard = () => {
 
                 return (
                   <div key={blk.block_name} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-semibold">
-                      <span className="text-slate-800">{blk.block_name}</span>
-                      <span className="text-slate-600">
-                        {occ} / {cap} ({avail} open · {pct}%)
+                    <div className="flex items-center justify-between text-xs font-semibold gap-2">
+                      <span className="text-slate-800 truncate">
+                        {blk.block_name}
+                      </span>
+                      <span className="text-slate-600 shrink-0">
+                        {occ}/{cap} ({avail} open · {pct}%)
                       </span>
                     </div>
                     <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
@@ -445,107 +424,155 @@ const AdminDashboard = () => {
         </div>
 
         <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-            <div>
-              <h3 className="font-['Poppins',sans-serif] text-base font-bold text-slate-800">
+          <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h3 className="font-['Poppins',sans-serif] text-sm sm:text-base font-bold text-slate-800">
                 Pending Student Approvals
               </h3>
               <p className="text-xs text-slate-500">
                 Approve or reject pending student accounts
               </p>
             </div>
-            <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
+            <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-700 shrink-0">
               {pendingStudents.length} Pending
             </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
-                  <th className="py-3 px-6">Student</th>
-                  <th className="py-3 px-4">Student ID</th>
-                  <th className="py-3 px-4">Email</th>
-                  <th className="py-3 px-6 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
-                {loading ? (
-                  <tr>
-                    <td colSpan={4} className="py-8 text-center text-slate-500">
-                      Loading pending applications...
-                    </td>
-                  </tr>
-                ) : pendingStudents.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="py-8 text-center text-slate-500">
-                      No pending student applications.
-                    </td>
-                  </tr>
-                ) : (
-                  pendingStudents.map((item) => {
-                    const userId = item.id;
-                    const name = item.Student?.full_name || item.email;
-                    const idNo = item.Student?.student_id_no || "—";
-                    const busy = actionBusyId === userId;
+          {loading ? (
+            <p className="py-8 text-center text-xs sm:text-sm text-slate-500">
+              Loading pending applications...
+            </p>
+          ) : pendingStudents.length === 0 ? (
+            <p className="py-8 text-center text-xs sm:text-sm text-slate-500">
+              No pending student applications.
+            </p>
+          ) : (
+            <>
+              {/* Mobile card view */}
+              <div className="sm:hidden divide-y divide-slate-100">
+                {pendingStudents.map((item) => {
+                  const userId = item.id;
+                  const name = item.Student?.full_name || item.email;
+                  const idNo = item.Student?.student_id_no || "—";
+                  const busy = actionBusyId === userId;
 
-                    return (
-                      <tr
-                        key={userId}
-                        className="hover:bg-slate-50/80 transition"
-                      >
-                        <td className="py-3 px-6 font-semibold text-slate-800">
-                          {name}
-                        </td>
-                        <td className="py-3 px-4 text-slate-600">{idNo}</td>
-                        <td className="py-3 px-4 text-slate-600">
-                          {item.email}
-                        </td>
-                        <td className="py-3 px-6 text-right space-x-2 whitespace-nowrap">
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => handleApprove(userId)}
-                            className="rounded-lg bg-[#27AE60] px-3 py-1 text-xs font-semibold text-white disabled:opacity-60 cursor-pointer"
-                          >
-                            Approve
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => handleReject(userId)}
-                            className="rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-[#E74C3C] disabled:opacity-60 cursor-pointer"
-                          >
-                            Reject
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
+                  return (
+                    <div key={userId} className="p-4 space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-slate-800 truncate">
+                            {name}
+                          </p>
+                          <p className="text-xs text-slate-500 truncate">
+                            {item.email}
+                          </p>
+                        </div>
+                        <span className="text-xs font-medium text-slate-600 shrink-0">
+                          {idNo}
+                        </span>
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleApprove(userId)}
+                          className="flex-1 rounded-lg bg-[#27AE60] py-1.5 text-xs font-semibold text-white disabled:opacity-60 cursor-pointer"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleReject(userId)}
+                          className="flex-1 rounded-lg border border-red-200 bg-red-50 py-1.5 text-xs font-semibold text-[#E74C3C] disabled:opacity-60 cursor-pointer"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop table view */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
+                      <th className="py-3 px-6">Student</th>
+                      <th className="py-3 px-4">Student ID</th>
+                      <th className="py-3 px-4">Email</th>
+                      <th className="py-3 px-6 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-sm">
+                    {pendingStudents.map((item) => {
+                      const userId = item.id;
+                      const name = item.Student?.full_name || item.email;
+                      const idNo = item.Student?.student_id_no || "—";
+                      const busy = actionBusyId === userId;
+
+                      return (
+                        <tr
+                          key={userId}
+                          className="hover:bg-slate-50/80 transition"
+                        >
+                          <td className="py-3 px-6 font-semibold text-slate-800">
+                            {name}
+                          </td>
+                          <td className="py-3 px-4 text-slate-600">{idNo}</td>
+                          <td className="py-3 px-4 text-slate-600">
+                            {item.email}
+                          </td>
+                          <td className="py-3 px-6 text-right space-x-2 whitespace-nowrap">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleApprove(userId)}
+                              className="rounded-lg bg-[#27AE60] px-3 py-1 text-xs font-semibold text-white disabled:opacity-60 cursor-pointer"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleReject(userId)}
+                              className="rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-[#E74C3C] disabled:opacity-60 cursor-pointer"
+                            >
+                              Reject
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </div>
       </section>
 
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs">
-          <h3 className="font-['Poppins',sans-serif] text-base font-bold text-slate-800 border-b border-slate-100 pb-3">
+      {/* Trends */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-2xs">
+          <h3 className="font-['Poppins',sans-serif] text-sm sm:text-base font-bold text-slate-800 border-b border-slate-100 pb-3">
             Monthly Revenue Trend
           </h3>
           {loading ? (
-            <p className="mt-4 text-sm text-slate-500">Loading trend...</p>
+            <p className="mt-4 text-xs sm:text-sm text-slate-500">
+              Loading trend...
+            </p>
           ) : paymentsStats.monthly_trend.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">
+            <p className="mt-4 text-xs sm:text-sm text-slate-500">
               No monthly completed payment history yet.
             </p>
           ) : (
-            <ul className="mt-4 divide-y divide-slate-100 text-xs sm:text-sm">
+            <ul className="mt-3 divide-y divide-slate-100 text-xs sm:text-sm">
               {paymentsStats.monthly_trend.map((entry) => (
                 <li
                   key={entry.month}
-                  className="py-2.5 flex items-center justify-between"
+                  className="py-2.5 flex items-center justify-between gap-2"
                 >
                   <span className="font-medium text-slate-700">
                     {entry.month}
@@ -559,22 +586,24 @@ const AdminDashboard = () => {
           )}
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs">
-          <h3 className="font-['Poppins',sans-serif] text-base font-bold text-slate-800 border-b border-slate-100 pb-3">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-2xs">
+          <h3 className="font-['Poppins',sans-serif] text-sm sm:text-base font-bold text-slate-800 border-b border-slate-100 pb-3">
             Daily Visitor Counts (Last 7 Days)
           </h3>
           {loading ? (
-            <p className="mt-4 text-sm text-slate-500">Loading visitors...</p>
+            <p className="mt-4 text-xs sm:text-sm text-slate-500">
+              Loading visitors...
+            </p>
           ) : visitorStats.dailyCounts.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">
+            <p className="mt-4 text-xs sm:text-sm text-slate-500">
               No visitor entries recorded yet.
             </p>
           ) : (
-            <ul className="mt-4 divide-y divide-slate-100 text-xs sm:text-sm">
+            <ul className="mt-3 divide-y divide-slate-100 text-xs sm:text-sm">
               {visitorStats.dailyCounts.map((day) => (
                 <li
                   key={day.date}
-                  className="py-2.5 flex items-center justify-between"
+                  className="py-2.5 flex items-center justify-between gap-2"
                 >
                   <span className="font-medium text-slate-700">{day.date}</span>
                   <span className="font-bold text-[#1F4E79]">
@@ -587,15 +616,16 @@ const AdminDashboard = () => {
         </div>
       </section>
 
+      {/* Modals */}
       {activeModal && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setActiveModal(null)}
         >
           <div
-            className="bg-white rounded-xl border border-slate-200 max-w-md w-full p-6 shadow-lg space-y-4"
+            className="bg-white rounded-xl border border-slate-200 max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-lg space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -604,7 +634,6 @@ const AdminDashboard = () => {
                 {activeModal === "room" && "Add New Room"}
                 {activeModal === "fee" && "Create Fee Structure"}
                 {activeModal === "invoices" && "Generate Monthly Invoices"}
-                {activeModal === "payment" && "Record Invoice Payment"}
               </h3>
               <button
                 type="button"
@@ -737,13 +766,10 @@ const AdminDashboard = () => {
                       value={roomForm.room_type}
                       onChange={(e) => {
                         const nextType = e.target.value;
-                        const autoCap = ROOM_TYPE_CAPACITY[nextType];
                         setRoomForm({
                           ...roomForm,
                           room_type: nextType,
-                          capacity: autoCap
-                            ? String(autoCap)
-                            : roomForm.capacity || "4",
+                          capacity: String(ROOM_TYPE_CAPACITY[nextType] ?? 2),
                         });
                       }}
                       className="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white"
@@ -816,74 +842,6 @@ const AdminDashboard = () => {
                     className="w-full rounded-lg border border-slate-300 px-3 py-2"
                   />
                 </div>
-              )}
-
-              {activeModal === "payment" && (
-                <>
-                  <input
-                    required
-                    type="number"
-                    placeholder="Invoice ID"
-                    value={paymentForm.invoice_id}
-                    onChange={(e) =>
-                      setPaymentForm({
-                        ...paymentForm,
-                        invoice_id: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                  />
-                  <input
-                    required
-                    type="number"
-                    placeholder="Student ID"
-                    value={paymentForm.student_id}
-                    onChange={(e) =>
-                      setPaymentForm({
-                        ...paymentForm,
-                        student_id: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                  />
-                  <input
-                    required
-                    type="number"
-                    min="1"
-                    step="0.01"
-                    placeholder="Amount (PKR)"
-                    value={paymentForm.amount}
-                    onChange={(e) =>
-                      setPaymentForm({ ...paymentForm, amount: e.target.value })
-                    }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                  />
-                  <select
-                    value={paymentForm.payment_method}
-                    onChange={(e) =>
-                      setPaymentForm({
-                        ...paymentForm,
-                        payment_method: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white"
-                  >
-                    <option value="bank_transfer">Bank Transfer</option>
-                    <option value="cash">Cash</option>
-                    <option value="online">Online</option>
-                  </select>
-                  <input
-                    placeholder="Transaction Reference (optional)"
-                    value={paymentForm.transaction_reference}
-                    onChange={(e) =>
-                      setPaymentForm({
-                        ...paymentForm,
-                        transaction_reference: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2"
-                  />
-                </>
               )}
 
               <div className="pt-2 flex justify-end gap-2">

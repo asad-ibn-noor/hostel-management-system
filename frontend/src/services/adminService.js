@@ -132,3 +132,8 @@ export const fetchVisitorHistoryList = async (params = {}) => {
     currentPage: data?.currentPage ?? 1,
   };
 };
+
+export const fetchWardensList = async () => {
+  const { data } = await api.get("/users/wardens");
+  return toArray(data, ["wardens", "users", "staff"]);
+};

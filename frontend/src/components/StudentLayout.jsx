@@ -36,34 +36,39 @@ const StudentLayout = ({ children, subtitle = "Student Portal" }) => {
   return (
     <div className="min-h-screen bg-[#F5F7FA] text-slate-800 font-['Inter',sans-serif] flex flex-col">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 sm:px-8 py-3">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-3 sm:px-8 py-2.5 sm:py-3">
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
-              className="lg:hidden rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="lg:hidden rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shrink-0 cursor-pointer"
               aria-label="Toggle sidebar"
             >
               Menu
             </button>
 
-            <div className="h-10 w-10 rounded-lg bg-[#1F4E79] text-white font-['Poppins',sans-serif] font-bold text-xs flex flex-col items-center justify-center shrink-0">
+            <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-lg bg-[#1F4E79] text-white font-['Poppins',sans-serif] font-bold text-[10px] sm:text-xs flex flex-col items-center justify-center leading-none shrink-0">
               <span>IUB</span>
-              <span className="text-[8px] tracking-wider text-blue-200">HMS</span>
+              <span className="text-[7px] sm:text-[8px] tracking-wider text-blue-200">
+                HMS
+              </span>
             </div>
 
-            <div>
-              <h1 className="font-['Poppins',sans-serif] text-sm sm:text-base font-bold text-[#1F4E79] leading-tight">
-                The Islamia University of Bahawalpur
+            <div className="min-w-0">
+              <h1 className="font-['Poppins',sans-serif] text-sm sm:text-base font-bold text-[#1F4E79] leading-tight truncate">
+                <span className="sm:hidden">IUB Hostel HMS</span>
+                <span className="hidden sm:inline">
+                  The Islamia University of Bahawalpur
+                </span>
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="hidden sm:block text-xs text-slate-500 truncate">
                 Hostel Management System | Student Portal
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-5">
+          <div className="flex items-center gap-2 sm:gap-5 shrink-0">
             <div className="hidden md:flex items-center gap-2.5 text-xs text-slate-600">
               <span>{todayLabel}</span>
               <span className="rounded-md bg-blue-50 border border-blue-200 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#2E75B6]">
@@ -72,7 +77,7 @@ const StudentLayout = ({ children, subtitle = "Student Portal" }) => {
             </div>
 
             <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-full bg-[#1F4E79] text-white font-['Poppins',sans-serif] font-semibold text-xs flex items-center justify-center shrink-0">
+              <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-[#1F4E79] text-white font-['Poppins',sans-serif] font-semibold text-xs flex items-center justify-center shrink-0">
                 {initials}
               </div>
               <div className="hidden sm:block text-left">
@@ -88,14 +93,13 @@ const StudentLayout = ({ children, subtitle = "Student Portal" }) => {
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-[#E74C3C] hover:border-red-200 transition cursor-pointer"
+              className="rounded-lg border border-slate-300 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-[#E74C3C] hover:border-red-200 transition cursor-pointer whitespace-nowrap"
             >
               Sign Out
             </button>
           </div>
         </div>
       </header>
-
       {/* Sidebar + Main Area */}
       <div className="flex-1 flex relative">
         {sidebarOpen && (
