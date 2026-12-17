@@ -7,6 +7,8 @@ import StudentDashboard from "./pages/StudentDashboard";
 import AvailableRooms from "./pages/student/AvailableRooms";
 import StudentInvoices from "./pages/student/StudentInvoices";
 import StudentPayments from "./pages/student/StudentPayments";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import ManageWardens from "./pages/admin/ManageWardens";
 
 const ComingSoon = ({ title }) => (
   <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs">
@@ -35,7 +37,13 @@ function App() {
         <Route path="/student/payments" element={<StudentPayments />} />
       </Route>
 
-      {/* Warden & Admin Routes */}
+      {/* Admin-Only Routes (Standalone AdminLayout) */}
+      <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+        <Route path="/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/wardens" element={<ManageWardens />} />
+      </Route>
+
+      {/* Warden & Admin Shared Routes */}
       <Route element={<ProtectedRoute allowedRoles={["admin", "warden"]} />}>
         <Route element={<DashboardLayout />}>
           <Route path="/students" element={<ComingSoon title="Students" />} />
@@ -49,13 +57,6 @@ function App() {
             path="/visitors"
             element={<ComingSoon title="Visitor Logs" />}
           />
-        </Route>
-      </Route>
-
-      {/* Admin-Only Routes */}
-      <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-        <Route element={<DashboardLayout />}>
-          <Route path="/dashboard" element={<ComingSoon title="Dashboard" />} />
         </Route>
       </Route>
 

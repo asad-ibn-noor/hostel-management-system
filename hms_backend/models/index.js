@@ -8,6 +8,7 @@ const PaymentAllocation = require('./PaymentAllocation');
 const Invoice = require('./Invoice');
 const Payment = require('./Payment');
 const VisitorLog = require('./VisitorLog')
+const FeeStructure = require('./FeeStructure')
 
 // User <-> Staff (1-to-1)
 User.hasOne(Staff, { foreignKey: 'user_id', onDelete: "CASCADE" });
@@ -74,5 +75,6 @@ module.exports = {
   Invoice,
   Payment,
   Staff,
-  VisitorLog
+  VisitorLog,
+  FeeStructure
 };
