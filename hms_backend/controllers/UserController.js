@@ -75,6 +75,29 @@ async function createWarden(req, res) {
   }
 }
 
+// Admin only — List all Warden accounts with linked Staff profile
+async function getWardens(req, res) {
+  try {
+    const wardens = await User.findAll({
+      where: { role: 'warden' },
+      attributes: ['id', 'email', 'role', 'is_active', 'last_login', 'created_at'],
+      include: [
+        {
+          model: Staff,
+          required: false,
+          attributes: ['id', 'employee_id_no', 'full_name', 'designation', 'contact', 'status'],
+        },
+      ],
+      order: [['created_at', 'DESC']],
+    });
+
+    return res.status(200).json(wardens);
+  } catch (err) {
+    console.error('Fetch Wardens Error:', err);
+    return res.status(500).json({ error: 'Failed to fetch wardens.' });
+  }
+}
+
 // Admin only — Deletes a Warden account and its associated Staff profile
 async function deleteWarden(req, res) {
   const transaction = await sequelize.transaction();
@@ -202,5 +225,6 @@ module.exports = {
   getPendingStudents,
   approveStudent,
   rejectStudent,
-  deleteWarden
+  deleteWarden,
+  getWardens
 };

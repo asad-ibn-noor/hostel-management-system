@@ -7,6 +7,7 @@ const {
   approveStudent,
   rejectStudent,
   deleteWarden,
+  getWardens
 } = require('../controllers/UserController');
 
 // All routes here require authentication
@@ -17,6 +18,8 @@ router.post('/warden', requireRole('admin'), createWarden);
 
 // Delete Warden (Admin only)
 router.delete('/warden/:id', requireRole('admin'), deleteWarden);
+//Get All wardens
+router.get('/wardens', requireRole('admin'), getWardens)
 
 // Admin & Warden endpoints
 router.get('/pending', requireRole('admin', 'warden'), getPendingStudents);
