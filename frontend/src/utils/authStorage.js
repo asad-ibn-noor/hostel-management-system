@@ -54,7 +54,7 @@ export const getDefaultRouteForRole = (role) => {
     case "admin":
       return "/dashboard";
     case "warden":
-      return "/students";
+      return "/warden/dashboard";
     case "student":
       return "/student/dashboard";
     default:
