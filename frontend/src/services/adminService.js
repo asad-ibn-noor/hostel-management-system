@@ -50,9 +50,18 @@ export const exportDashboardCsv = async () => {
 
 export const createWardenAccount = (payload) => api.post("/users/warden", payload);
 export const deleteWardenAccount = (id) => api.delete(`/users/warden/${id}`);
+export const fetchWardensList = async () => {
+  const { data } = await api.get("/users/wardens");
+  return toArray(data, ["wardens", "users", "staff"]);
+};
+
 export const fetchPendingStudents = async () => {
   const { data } = await api.get("/users/pending");
   return toArray(data);
+};
+export const fetchPendingStudentsList = async () => {
+  const { data } = await api.get("/users/pending");
+  return toArray(data, ["pending", "students", "users"]);
 };
 export const approveStudentApplication = (userId) =>
   api.patch(`/users/${userId}/approve`);
@@ -72,10 +81,40 @@ export const searchStudentsList = async (q) => {
   const { data } = await api.get("/students/search", { params: { q } });
   return toArray(data);
 };
+export const fetchStudentsDirectory = async ({
+  page = 1,
+  limit = 10,
+  q = "",
+} = {}) => {
+  const trimmed = q.trim();
+  if (trimmed) {
+    const list = await searchStudentsList(trimmed);
+    return {
+      students: list,
+      totalItems: list.length,
+      totalPages: 1,
+      currentPage: 1,
+    };
+  }
+
+  const res = await fetchStudentsList({ page, limit });
+  return {
+    students: res.students,
+    totalItems: Number(res.totalItems ?? 0),
+    totalPages: Math.max(1, Number(res.totalPages ?? 1)),
+    currentPage: Number(res.currentPage ?? page),
+  };
+};
+export const fetchStudentDetails = async (studentId) => {
+  const { data } = await api.get(`/students/${studentId}`);
+  return data;
+};
 export const updateStudentRecord = (id, payload) =>
   api.put(`/students/${id}`, payload);
 export const checkoutStudentRecord = (id) =>
   api.put(`/students/${id}/checkout`);
+export const checkoutStudentAccount = (studentId) =>
+  api.put(`/students/${studentId}/checkout`);
 
 export const createRoomItem = (payload) => api.post("/rooms", payload);
 export const fetchAllRooms = async () => {
@@ -86,6 +125,12 @@ export const fetchAvailableRoomsList = async () => {
   const { data } = await api.get("/rooms/availablerooms");
   return toArray(data);
 };
+
+export const fetchRoomDetails = async (roomId) => {
+  const { data } = await api.get(`/rooms/${roomId}`);
+  return data;
+};
+
 export const updateRoomItem = (id, payload) => api.put(`/rooms/${id}`, payload);
 export const deleteRoomItem = (id) => api.delete(`/rooms/${id}`);
 export const setRoomMaintenanceStatus = (id, is_maintenance) =>
@@ -131,9 +176,4 @@ export const fetchVisitorHistoryList = async (params = {}) => {
     totalPages: data?.totalPages ?? 1,
     currentPage: data?.currentPage ?? 1,
   };
-};
-
-export const fetchWardensList = async () => {
-  const { data } = await api.get("/users/wardens");
-  return toArray(data, ["wardens", "users", "staff"]);
 };

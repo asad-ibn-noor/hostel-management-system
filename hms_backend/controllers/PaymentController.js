@@ -146,7 +146,11 @@ async function getPaymentById(req, res) {
     const payment = await Payment.findByPk(req.params.id, {
       include: [
         { model: Student, as: 'student' },
-        { model: Invoice, through: { attributes: ['amount_applied'] } }
+        {
+          model: Invoice,
+          as: 'invoices',
+          through: { attributes: ['amount_applied'] }
+        }
       ]
     });
 

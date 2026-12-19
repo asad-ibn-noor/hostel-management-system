@@ -3,15 +3,14 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { clearAuthStorage, getUserDisplayMeta } from "../utils/authStorage";
 
 export const ADMIN_NAV = [
-  { label: "Overview / Dashboard", to: "/dashboard" },
-  { label: "Manage Wardens", to: "/admin/wardens" },
-  { label: "Student Approvals", to: "/admin/approvals" },
-  { label: "Student Directory", to: "/students" },
-  { label: "Room Inventory", to: "/admin/rooms" },
-  { label: "Fee Structures", to: "/admin/fees" },
+  { label: "Dashboard", to: "/dashboard" },
+  { label: "Wardens", to: "/admin/wardens" },
+  { label: "Students", to: "/admin/students" },
+  { label: "Room", to: "/admin/rooms" },
+  { label: "Fee Structures", to: "/admin/fee-structure" },
   { label: "Invoices & Billing", to: "/admin/invoices" },
-  { label: "Payment Records", to: "/admin/payments" },
-  { label: "Visitor Logbook", to: "/admin/visitors" },
+  { label: "Payment", to: "/admin/payments" },
+  { label: "Visitor", to: "/admin/visitors" },
 ];
 
 const AdminLayout = ({ children, subtitle = "Administrator Workspace" }) => {

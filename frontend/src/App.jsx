@@ -9,6 +9,12 @@ import StudentInvoices from "./pages/student/StudentInvoices";
 import StudentPayments from "./pages/student/StudentPayments";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ManageWardens from "./pages/admin/ManageWardens";
+import ManageStudents from "./pages/admin/ManageStudents";
+import RoomInventory from "./pages/admin/RoomInventory";
+import FeeStructures from "./pages/admin/FeeStructures";
+import InvoicesBilling from "./pages/admin/InvoicesBilling";
+import PaymentRecords from "./pages/admin/PaymentRecords";
+import VisitorLogs from "./pages/admin/VisitorLogs";
 
 const ComingSoon = ({ title }) => (
   <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs">
@@ -41,6 +47,12 @@ function App() {
       <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
         <Route path="/dashboard" element={<AdminDashboard />} />
         <Route path="/admin/wardens" element={<ManageWardens />} />
+        <Route path="/admin/students" element={<ManageStudents />} />
+        <Route path="/admin/rooms" element={<RoomInventory />} />
+        <Route path="/admin/Fee-Structure" element={<FeeStructures />} />
+        <Route path="/admin/invoices" element={<InvoicesBilling/>} />
+        <Route path="/admin/payments" element={<PaymentRecords/>} />
+        <Route path="/admin/visitors" element={<VisitorLogs />} />
       </Route>
 
       {/* Warden & Admin Shared Routes */}

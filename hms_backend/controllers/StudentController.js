@@ -2,6 +2,20 @@ const bcrypt = require('bcrypt');
 const { Op } = require('sequelize');
 const { sequelize, User, Student, Allocation, Room } = require('../models');
 
+// PUT /api/v1/students/:id - Updates student record
+const ALLOWED_STUDENT_FIELDS = [
+  'full_name',
+  'student_id_no',
+  'gender',
+  'contact',
+  'emergency_contact_name',
+  'emergency_contact_phone',
+  'admission_date',
+  'status',
+];
+
+const ALLOWED_STATUSES = ['pending', 'active', 'checked_out'];
+
 
 // POST /api/v1/students - Creates User + Student record (Strictly pending, no allocations)
 async function registerStudent(req, res) {
@@ -138,15 +152,84 @@ async function getStudentById(req, res) {
   }
 }
 
-// PUT /api/v1/students/:id - Updates student record
-async function updateStudent(req, res) {
-  try {
-    const student = await Student.findByPk(req.params.id);
-    if (!student) return res.status(404).json({ error: 'Student not found.' });
 
-    await student.update(req.body);
-    return res.json({ message: 'Student updated successfully.', student });
+
+// PUT /api/v1/students/:id - Updates allowed student profile fields (and vacates allocation on checkout)
+async function updateStudent(req, res) {
+  const transaction = await sequelize.transaction();
+
+  try {
+    const student = await Student.findByPk(req.params.id, { transaction });
+    if (!student) {
+      await transaction.rollback();
+      return res.status(404).json({ error: 'Student not found.' });
+    }
+
+    const updates = {};
+    for (const field of ALLOWED_STUDENT_FIELDS) {
+      if (
+        Object.prototype.hasOwnProperty.call(req.body, field) &&
+        req.body[field] !== undefined
+      ) {
+        updates[field] =
+          typeof req.body[field] === 'string'
+            ? req.body[field].trim()
+            : req.body[field];
+      }
+    }
+
+    if (updates.status && !ALLOWED_STATUSES.includes(updates.status)) {
+      await transaction.rollback();
+      return res.status(400).json({ error: 'Invalid student status.' });
+    }
+
+    if (updates.full_name === '') {
+      await transaction.rollback();
+      return res.status(400).json({ error: 'Full name cannot be empty.' });
+    }
+
+    if (Object.keys(updates).length === 0) {
+      await transaction.rollback();
+      return res.status(400).json({ error: 'No valid fields provided for update.' });
+    }
+
+    await student.update(updates, {
+      fields: Object.keys(updates),
+      transaction,
+    });
+
+    if (updates.status === 'checked_out') {
+      const activeAllocation = await Allocation.findOne({
+        where: { student_id: student.id, status: 'active' },
+        transaction,
+      });
+
+      if (activeAllocation) {
+        await activeAllocation.update(
+          {
+            status: 'checked_out',
+            vacated_at: new Date(),
+          },
+          { transaction }
+        );
+      }
+    }
+
+    await transaction.commit();
+
+    return res.json({
+      message: 'Student updated successfully.',
+      student,
+    });
   } catch (err) {
+    await transaction.rollback();
+    if (err.name === 'SequelizeUniqueConstraintError') {
+      return res.status(409).json({ error: 'Student ID number is already in use.' });
+    }
+    if (err.name === 'SequelizeValidationError') {
+      return res.status(400).json({ error: 'Invalid student data.' });
+    }
+    console.error('Update Student Error:', err);
     return res.status(500).json({ error: 'Failed to update student.' });
   }
 }

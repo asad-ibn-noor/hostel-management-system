@@ -25,17 +25,17 @@ const { FeeStructure } = require('../models');
 };
 
 // GET /api/v1/fees/structures
-async function getFeeStructures (req, res) {
+async function getFeeStructures(req, res) {
   try {
     const feeStructures = await FeeStructure.findAll({
-      order: [['room_type', 'ASC'], ['effective_from', 'DESC']]
+      order: [['effective_from', 'DESC'], ['id', 'DESC']],
     });
 
     res.status(200).json(feeStructures);
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch fee structures", details: error.message });
   }
-};
+}
 
 // DELETE /api/v1/fees/structures/:id
  async function deleteFeeStructure(req, res) {
